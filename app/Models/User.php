@@ -91,4 +91,10 @@ class User extends Authenticatable
     {
         return $this->hasOne(Mapping::class);
     }
+
+    public function tenant()
+{
+    return $this->belongsTo(Tenant::class);
+}
+
 }

@@ -24,7 +24,11 @@ class Product extends Model
     protected static function booted(): void
     {
         static::addGlobalScope('mapping', function (Builder $builder) {
-            $builder->where('tenant_id', auth()->user()->tenant_id);
+            if(auth()->check()){
+                $tenantId = auth()->user()->tenant_id;
+                $userIds = User::where('tenant_id', $tenantId)->pluck('id');
+                $builder->whereIn('user_id', $userIds);
+            }
         });
     }
 }

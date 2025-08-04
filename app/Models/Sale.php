@@ -19,10 +19,12 @@ class Sale extends Model
     protected static function booted(): void
     {
         static::addGlobalScope('sale', function (Builder $builder) {
-
-            $users = User::where('tenant_id', auth()->user()->tenant_id)->pluck('id');
-            $builder->whereIn('user_id', $users);
-        });
+        if (auth()->check()) {
+            $tenantId = auth()->user()->tenant_id;
+            $userIds = User::where('tenant_id', $tenantId)->pluck('id');
+            $builder->whereIn('user_id', $userIds);
+        }
+    });
     }
 
     public function visit()
@@ -34,4 +36,10 @@ class Sale extends Model
     {
         return $this->hasMany(SaleProduct::class);
     }
+
+    public function user()
+{
+    return $this->belongsTo(User::class);
+}
+
 }
